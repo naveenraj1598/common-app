@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="common-error_handler" doc:id="ab97940f-0f56-4b43-a3d3-6e6f61c26ebc" >
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="e0ded473-6de4-4acb-943d-7fe5a7228211" type="HTTP:CONNECTIVITY">
+			<ee:transform doc:name="Transform Message" doc:id="322e0d23-e403-4a41-a4b6-a4c574e3a670" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	errorType: error.errorType,
+	errorDesc: error.description,
+	source: "Common-Error-Handler"
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="76b635ab-7196-4da2-9cc3-b55ef681951a" type="HTTP:NOT_FOUND">
+			<ee:transform doc:name="Transform Message" doc:id="aadc85b2-e2fc-478a-b75f-9e43911448ca">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	errorType: error.errorType,
+	errorDesc: error.description,
+	source: "Common-Error-Handler"
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-continue>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="2193f703-9dd7-4c12-887f-d7f02d51b1ee" type="MULE:DUPLICATE_MESSAGE">
+			<ee:transform doc:name="Transform Message" doc:id="a539dd02-7e26-463b-8ac2-503f82fa9a13">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	errorType: error.errorType.identifier,
+	errorDescription: "Duplicate OrderId found during processing",
+	source: "Common-Error-Handler"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[409]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>
